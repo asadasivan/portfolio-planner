@@ -116,4 +116,4 @@ Contact Arunkumar Sadasivan at [contact.arunsec@gmail.com](mailto:contact.arunse
 
 ## License
 
-No license has been selected. Add one before encouraging others to reuse or contribute to the project.
+This project is licensed under the [MIT License](LICENSE).
