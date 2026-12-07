@@ -1,22 +1,31 @@
 # Portfolio Entry Planner
 
-Portfolio Entry Planner is a local-only stock-watchlist dashboard for planning entries. Provide ticker symbols, cash available, and optional target allocations; it retrieves daily market data and produces a transparent whole-share limit-order scenario.
+Portfolio Entry Planner is a local-only stock-watchlist dashboard for planning potential entries. Provide ticker symbols, available cash, and optional target allocations; it retrieves daily market data and produces a transparent whole-share limit-order scenario.
 
-It is decision support—not a trading system. It does not access brokerage accounts, place orders, persist watchlists, or guarantee execution or profit.
+The primary workflow is: start the local dashboard, enter a watchlist and cash amount, then review current prices, historical high/low windows, allocation, suggested limits, planned shares, and remaining cash before making any independent investment decision.
 
-## Features
+## What It Does
 
-- Local dashboard bound only to `127.0.0.1`.
-- Current price plus 5-trading-day, 2-week, 1-month, and 3-month `high/low` ranges.
-- A dated Congressional trading activity notice with a Capitol Trades source link.
-- Equal allocation for unweighted tickers or custom percentage allocations.
-- Cash allocation, suggested limit, whole shares, planned investment, and remaining cash.
-- Per-ticker error reporting when market data cannot be retrieved.
-- Python standard library at runtime; `uv` for development and environment management.
+- Runs a local dashboard bound only to `127.0.0.1`.
+- Retrieves daily price data from Yahoo Finance at run time.
+- Shows current price plus 5-trading-day, 2-week, 1-month, and 3-month `high/low` ranges.
+- Supports equal allocation for unweighted tickers or custom percentage allocations.
+- Calculates cash allocation, a range-based suggested limit, whole shares, planned investment, and remaining cash.
+- Reports ticker-specific errors when market data cannot be retrieved.
+- Shows a dated Congressional trading activity notice with a Capitol Trades source link.
 
-## Quick start
+## What It Does Not Do
 
-Prerequisites: Python 3.10 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- It does not execute trades or connect to a brokerage account.
+- It does not log in to brokerage, market-data, or Congressional disclosure accounts.
+- It does not persist watchlists, cash inputs, or account data.
+- It does not perform foreign-exchange conversion, fractional-share planning, market-hours checks, or broker order validation.
+- It does not provide investment, tax, legal, or trading advice.
+- It does not guarantee that a suggested limit will execute or that an investment will be profitable.
+
+## Start Here
+
+Install [`uv`](https://docs.astral.sh/uv/) first, then clone the repository and start the dashboard:
 
 ```bash
 git clone https://github.com/asadasivan/portfolio-planner.git
@@ -27,9 +36,23 @@ uv run portfolio-entry-planner
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Keep the terminal running while using the dashboard; press `Ctrl+C` to stop it.
 
-See [Setup](docs/SETUP.md) for installation, testing, troubleshooting, and publishing guidance.
+See the [Setup and Operations Guide](docs/SETUP.md) for installation, operation, testing, troubleshooting, and publishing guidance.
 
-## Watchlist input
+## Documentation
+
+- [Setup and Operations Guide](docs/SETUP.md): installation, dashboard operation, validation, troubleshooting, and publishing hygiene.
+- [Calculation Method](#calculation-method): allocation, suggested-limit, and whole-share calculations.
+- [Security and Privacy](#security-and-privacy): local binding, market-data requests, and information handling.
+
+## Project Structure
+
+```text
+src/limit_price_planner/  market research and local dashboard server
+tests/                    focused behavior tests
+docs/                     setup, operations, and publishing guidance
+```
+
+## Watchlist Input
 
 Use a comma-separated list for equal allocation:
 
@@ -45,7 +68,7 @@ VTI - 30%, QQQM - 50%, SCHD - 10%, AVUV - 10%
 
 The planner also accepts `VTI: 30%`, `30% VTI`, and `SCHD- 10%`.
 
-## Calculation method
+## Calculation Method
 
 1. Apply the custom allocation or divide cash equally among tickers with usable data.
 2. Set the suggested limit to the 3-month low plus 25% of the 3-month high/low range, capped at the current price.
@@ -54,11 +77,7 @@ The planner also accepts `VTI: 30%`, `30% VTI`, and `SCHD- 10%`.
 
 This deterministic heuristic is not a price target, forecast, recommendation, or guarantee. Review liquidity, spreads, fees, taxes, market conditions, and your own objectives before placing an order.
 
-## Market-data limitations
-
-The application requests daily chart data from Yahoo Finance at run time. Data can be delayed, unavailable, incomplete, or different from a broker quote. The tool assumes cash and tickers share a quote currency; it does not perform FX conversion, fractional-share planning, market-hours checks, or broker order validation.
-
-## Security and privacy
+## Security and Privacy
 
 - The dashboard listens only on `127.0.0.1`.
 - Tickers are sent to Yahoo Finance to retrieve market data.
@@ -67,24 +86,30 @@ The application requests daily chart data from Yahoo Finance at run time. Data c
 
 Do not expose the service to a network or place secrets in the ticker input.
 
-## Development
+## Public Repository Safety
+
+Before pushing changes publicly, run:
 
 ```bash
-uv sync --extra dev
 uv run pytest -q
 uv run python -m compileall src
+git status --ignored
 ```
 
-Before publishing, review [the setup checklist](docs/SETUP.md#before-publishing).
+Review the [publishing checklist](docs/SETUP.md#before-publishing). Never publish brokerage exports, account information, access tokens, or data identifying your financial positions.
 
-## Project layout
+## Known Limitations
 
-```text
-src/limit_price_planner/  Market research and local dashboard server
-tests/                    Focused behavior tests
-docs/                     Setup and maintenance guidance
-```
+- Yahoo Finance data may be delayed, unavailable, incomplete, or inconsistent with broker quotes.
+- A VPN, proxy, firewall, or restricted network may prevent market-data retrieval.
+- The tool assumes cash and tickers share a quote currency.
+- The Congressional activity section is a dated source snapshot, not a live feed.
+- Suggested limits are planning outputs, not forecasts or execution instructions.
+
+## Disclaimer
+
+Portfolio Entry Planner is a local market-research and decision-support tool. It helps you explore watchlist prices and whole-share allocation scenarios using public market data. It does not provide investment, tax, legal, or trading advice. Validate data and calculations independently before making financial decisions.
 
 ## License
 
-No license has been selected. Add one before publishing if you want others to reuse or contribute to the project.
+No license has been selected. Add one before encouraging others to reuse or contribute to the project.
