@@ -1,0 +1,49 @@
+from datetime import date
+from decimal import Decimal
+
+from limit_price_planner.research import PriceBar, calculate_ranges, parse_watchlist
+from limit_price_planner.server import _render
+
+
+def test_requested_ranges_are_high_low_pairs() -> None:
+    bars = [
+        PriceBar(date(2026, 1, 2), Decimal("120"), Decimal("80"), Decimal("100")),
+        PriceBar(date(2026, 3, 31), Decimal("140"), Decimal("100"), Decimal("130")),
+    ]
+    ranges = calculate_ranges(bars)
+    assert ranges["5d"] == (Decimal("140"), Decimal("80"))
+    assert ranges["2w"] == (Decimal("140"), Decimal("100"))
+    assert ranges["1mo"] == (Decimal("140"), Decimal("100"))
+    assert ranges["3mo"] == (Decimal("140"), Decimal("80"))
+
+
+def test_dashboard_has_editable_watchlist_inputs() -> None:
+    page = _render(None, "", "", "USD", None)
+    assert 'name="symbols"' in page
+    assert 'name="cash"' in page
+    assert "VTI - 50%" in page
+    assert "5-day high/low" in page
+    assert "2-week high/low" in page
+    assert "1-month high/low" in page
+    assert "3-month high/low" in page
+    assert "5-month high/low" not in page
+
+
+def test_weighted_watchlist_parses_and_requires_one_hundred_percent() -> None:
+    symbols, weights = parse_watchlist("VTI 50%, QQQM:40, and 10 SCHD")
+    assert symbols == ["VTI", "QQQM", "SCHD"]
+    assert weights == {"VTI": Decimal("50"), "QQQM": Decimal("40"), "SCHD": Decimal("10")}
+
+
+def test_weighted_watchlist_accepts_a_dash_without_a_leading_space() -> None:
+    symbols, weights = parse_watchlist("VTI - 30%, QQQM - 50%, SCHD- 10%, AVUV - 10%")
+    assert symbols == ["VTI", "QQQM", "SCHD", "AVUV"]
+    assert weights == {"VTI": Decimal("30"), "QQQM": Decimal("50"), "SCHD": Decimal("10"), "AVUV": Decimal("10")}
+
+
+def test_dashboard_explains_vpn_limit_and_links_to_congressional_source() -> None:
+    page = _render(None, "", "", "USD", None)
+    assert "Congressional trading activity" in page
+    assert "View the source query" in page
+    assert "AbbVie Inc" not in page
+    assert "VPN, proxy, or restricted network" in page
