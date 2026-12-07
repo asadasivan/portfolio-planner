@@ -110,6 +110,10 @@ Review the [publishing checklist](docs/SETUP.md#before-publishing). Never publis
 
 Portfolio Entry Planner is a local market-research and decision-support tool. It helps you explore watchlist prices and whole-share allocation scenarios using public market data. It does not provide investment, tax, legal, or trading advice. Validate data and calculations independently before making financial decisions.
 
+## Getting Help
+
+Contact Arunkumar Sadasivan at [contact.arunsec@gmail.com](mailto:contact.arunsec@gmail.com).
+
 ## License
 
 No license has been selected. Add one before encouraging others to reuse or contribute to the project.
