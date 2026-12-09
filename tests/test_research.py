@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, parse_limit_overrides, parse_watchlist
+from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, calculate_suggested_limit, parse_limit_overrides, parse_watchlist
 from limit_price_planner.server import _render
 
 
@@ -58,6 +58,11 @@ def test_limit_override_recalculates_draft_order(monkeypatch) -> None:
     assert plan.rows[0].shares == 11
     assert plan.rows[0].planned == Decimal("990.00")
     assert plan.remaining == Decimal("10.00")
+
+
+def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
+    assert calculate_suggested_limit(Decimal("130"), (Decimal("140"), Decimal("80"))) == Decimal("115")
+    assert calculate_suggested_limit(Decimal("85"), (Decimal("140"), Decimal("80"))) == Decimal("80")
 
 
 def test_dashboard_explains_vpn_limit_and_links_to_congressional_source() -> None:

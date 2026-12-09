@@ -123,14 +123,20 @@ def build_plan(
     rows: list[TickerPlan] = []
     for symbol, current, bars in successes:
         ranges = calculate_ranges(bars)
-        three_month_high, three_month_low = ranges["3mo"]
-        limit = limit_overrides.get(symbol, min(current, three_month_low + (three_month_high - three_month_low) * Decimal("0.25"))).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        limit = limit_overrides.get(symbol, calculate_suggested_limit(current, ranges["3mo"])).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         allocation_pct = weights[symbol] if weights else equal_weight
         allocation = (cash * allocation_pct / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         shares = int(allocation // limit)
         planned = (limit * shares).quantize(Decimal("0.01"))
         rows.append(TickerPlan(symbol, current, ranges, limit, allocation_pct, allocation, shares, planned))
     return Plan(cash, currency.upper(), rows, cash - sum((row.planned for row in rows), Decimal("0")), errors)
+
+
+def calculate_suggested_limit(current: Decimal, three_month_range: tuple[Decimal, Decimal]) -> Decimal:
+    """Calculate a patient buy-limit proxy from a current-price reference and range offset."""
+    high, low = three_month_range
+    offset = (high - low) * Decimal("0.25")
+    return max(low, current - offset)
 
 
 def fetch_history(symbol: str) -> tuple[Decimal, list[PriceBar]]:
