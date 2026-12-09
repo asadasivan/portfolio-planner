@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from limit_price_planner.research import PriceBar, calculate_ranges, parse_watchlist
+from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, parse_limit_overrides, parse_watchlist
 from limit_price_planner.server import _render
 
 
@@ -39,6 +39,23 @@ def test_weighted_watchlist_accepts_a_dash_without_a_leading_space() -> None:
     symbols, weights = parse_watchlist("VTI - 30%, QQQM - 50%, SCHD- 10%, AVUV - 10%")
     assert symbols == ["VTI", "QQQM", "SCHD", "AVUV"]
     assert weights == {"VTI": Decimal("30"), "QQQM": Decimal("50"), "SCHD": Decimal("10"), "AVUV": Decimal("10")}
+
+
+def test_limit_overrides_parse_per_ticker() -> None:
+    assert parse_limit_overrides("VTI: 250, QQQM = 180") == {"VTI": Decimal("250"), "QQQM": Decimal("180")}
+
+
+def test_limit_override_recalculates_draft_order(monkeypatch) -> None:
+    bars = [
+        PriceBar(date(2026, 1, 2), Decimal("120"), Decimal("80"), Decimal("100")),
+        PriceBar(date(2026, 3, 31), Decimal("140"), Decimal("100"), Decimal("130")),
+    ]
+    monkeypatch.setattr("limit_price_planner.research.fetch_history", lambda symbol: (Decimal("130"), bars))
+    plan = build_plan(["VTI"], Decimal("1000"), limit_overrides={"VTI": Decimal("90")})
+    assert plan.rows[0].limit == Decimal("90.00")
+    assert plan.rows[0].shares == 11
+    assert plan.rows[0].planned == Decimal("990.00")
+    assert plan.remaining == Decimal("10.00")
 
 
 def test_dashboard_explains_vpn_limit_and_links_to_congressional_source() -> None:

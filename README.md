@@ -11,6 +11,7 @@ The primary workflow is: start the local dashboard, enter a watchlist and cash a
 - Shows current price plus 5-trading-day, 2-week, 1-month, and 3-month `high/low` ranges.
 - Supports equal allocation for unweighted tickers or custom percentage allocations.
 - Calculates cash allocation, a range-based suggested limit, whole shares, planned investment, and remaining cash.
+- Accepts optional per-ticker suggested-limit overrides and recalculates the draft order quantities.
 - Reports ticker-specific errors when market data cannot be retrieved.
 - Shows a dated Congressional trading activity notice with a Capitol Trades source link.
 
@@ -67,6 +68,14 @@ VTI - 30%, QQQM - 50%, SCHD - 10%, AVUV - 10%
 ```
 
 The planner also accepts `VTI: 30%`, `30% VTI`, and `SCHD- 10%`.
+
+Optional per-ticker suggested limits can be entered separately from the allocation input:
+
+```text
+VTI: 250, QQQM: 180
+```
+
+Leave the override input blank to use the range-based heuristic. Overrides replace the heuristic for the specified tickers and recalculate shares, planned investment, and remaining cash while preserving the current-price and high/low research columns.
 
 ## Calculation Method
 

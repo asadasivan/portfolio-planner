@@ -77,9 +77,40 @@ def parse_watchlist(value: str) -> tuple[list[str], dict[str, Decimal] | None]:
     return symbols, weighted if saw_weight else None
 
 
-def build_plan(symbols: list[str], cash: Decimal, currency: str = "USD", weights: dict[str, Decimal] | None = None) -> Plan:
+def parse_limit_overrides(value: str) -> dict[str, Decimal]:
+    """Parse optional per-ticker limits such as `VTI: 250, QQQM: 180`."""
+    if not value.strip():
+        return {}
+    overrides: dict[str, Decimal] = {}
+    for entry in value.split(","):
+        item = entry.strip()
+        match = re.fullmatch(r"([A-Za-z0-9.]+(?:-[A-Za-z0-9.]+)*)\s*(?::\s*|=\s*|-\s+)(\d+(?:\.\d+)?)", item)
+        if not match:
+            raise ValueError(f"Invalid suggested limit: {item}. Use SYMBOL: PRICE.")
+        symbol, raw_limit = match.groups()
+        normalized = symbol.upper()
+        if normalized in overrides:
+            raise ValueError(f"Duplicate suggested limit: {normalized}.")
+        limit = Decimal(raw_limit)
+        if limit <= 0:
+            raise ValueError(f"Suggested limit for {normalized} must be greater than zero.")
+        overrides[normalized] = limit
+    return overrides
+
+
+def build_plan(
+    symbols: list[str],
+    cash: Decimal,
+    currency: str = "USD",
+    weights: dict[str, Decimal] | None = None,
+    limit_overrides: dict[str, Decimal] | None = None,
+) -> Plan:
     if cash <= 0:
         raise ValueError("Cash available must be greater than zero.")
+    limit_overrides = limit_overrides or {}
+    unknown_overrides = sorted(set(limit_overrides) - set(symbols))
+    if unknown_overrides:
+        raise ValueError(f"Suggested limits include tickers not in the watchlist: {', '.join(unknown_overrides)}.")
     successes: list[tuple[str, Decimal, list[PriceBar]]] = []
     errors: list[str] = []
     for symbol in symbols:
@@ -93,7 +124,7 @@ def build_plan(symbols: list[str], cash: Decimal, currency: str = "USD", weights
     for symbol, current, bars in successes:
         ranges = calculate_ranges(bars)
         three_month_high, three_month_low = ranges["3mo"]
-        limit = min(current, three_month_low + (three_month_high - three_month_low) * Decimal("0.25")).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        limit = limit_overrides.get(symbol, min(current, three_month_low + (three_month_high - three_month_low) * Decimal("0.25"))).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         allocation_pct = weights[symbol] if weights else equal_weight
         allocation = (cash * allocation_pct / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         shares = int(allocation // limit)

@@ -58,6 +58,14 @@ VTI - 30%, QQQM - 50%, SCHD - 10%, AVUV - 10%
 
 When percentages are used, provide one for every ticker and ensure the total is exactly 100%. If a ticker has no usable market data, its allocation is not reassigned automatically; review the remaining cash before relying on the plan.
 
+Optional per-ticker suggested-limit overrides:
+
+```text
+VTI: 250, QQQM: 180
+```
+
+Leave this input blank to use the default 3-month range heuristic. An override replaces the heuristic for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
+
 ## Test and validate
 
 Run focused tests:
@@ -72,7 +80,7 @@ Check source compilation:
 uv run python -m compileall src
 ```
 
-For a manual smoke test, start the server, enter a known ticker and a cash amount, and verify the current price, all four range columns, allocation, suggested limit, whole shares, planned investment, and remaining cash.
+For a manual smoke test, start the server, enter a known ticker and a cash amount, and verify the current price, all four range columns, allocation, suggested limit, whole shares, planned investment, and remaining cash. Then enter a per-ticker override and confirm that the suggested limit and draft order totals recalculate.
 
 ## Troubleshooting
 
