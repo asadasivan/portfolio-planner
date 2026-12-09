@@ -64,9 +64,9 @@ Optional per-ticker suggested-limit overrides:
 VTI: 250, QQQM: 180
 ```
 
-Leave this input blank to use the default multi-window heuristic: average the lower-quarter prices from the 1-week, 2-week, 1-month, and 3-month windows, capped at the current price. Friday closes classify recent movement; rising movement makes the limit 1% more patient, while falling movement makes it 1% more fill-oriented. An override replaces the heuristic for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
+Leave this input blank to use the default multi-window heuristic: average the lower-quarter prices from the 1-week, 2-week, 1-month, and 3-month windows, capped at the current price. An override replaces the heuristic for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
 
-To compare against past data, enter optional last purchase rates and prior limit prices in the same `SYMBOL: PRICE` format. The dashboard reports dollar and percentage differences against the current suggested limit. This is a price comparison, not a realized gain/loss calculation.
+To compare against past data, enter optional last purchase rates in the same `SYMBOL: PRICE` format. The dashboard reports dollar and percentage differences against the current suggested limit. This is a price comparison, not a realized gain/loss calculation.
 
 ## Test and validate
 

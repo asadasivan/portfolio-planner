@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, calculate_suggested_limit, friday_reference_prices, friday_trend, parse_limit_overrides, parse_price_map, parse_watchlist
+from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, calculate_suggested_limit, parse_limit_overrides, parse_price_map, parse_watchlist
 from limit_price_planner.server import _render
 
 
@@ -23,7 +23,6 @@ def test_dashboard_has_editable_watchlist_inputs() -> None:
     assert 'name="cash"' in page
     assert 'name="limit_overrides"' in page
     assert 'name="last_purchase_rates"' in page
-    assert 'name="last_limit_rates"' not in page
     assert page.index("Price research and draft limit orders") < page.index('name="limit_overrides"')
     assert "VTI - 50%" in page
     assert "1-week high/low" in page
@@ -75,18 +74,6 @@ def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
 
 def test_past_price_map_supports_purchase_data() -> None:
     assert parse_price_map("VTI: 240, QQQM = 175", "last purchase rate") == {"VTI": Decimal("240"), "QQQM": Decimal("175")}
-
-
-def test_friday_history_classifies_movement() -> None:
-    bars = [
-        PriceBar(date(2026, 1, 2), Decimal("101"), Decimal("99"), Decimal("100")),
-        PriceBar(date(2026, 1, 9), Decimal("106"), Decimal("104"), Decimal("105")),
-        PriceBar(date(2026, 1, 16), Decimal("111"), Decimal("109"), Decimal("110")),
-    ]
-    prices = friday_reference_prices(bars)
-    assert prices["latest"] == Decimal("110")
-    assert prices["2w"] == Decimal("100")
-    assert friday_trend(prices) == ("rising", Decimal("10.00"))
 
 
 def test_dashboard_explains_vpn_limit_and_links_to_congressional_source() -> None:
