@@ -79,15 +79,16 @@ Leave the override input blank to use the reference-price offset heuristic. Over
 
 ## Past Purchase Comparison
 
-The dashboard can compare the current suggested limit with past values for each ticker. Enter comma-separated values in `SYMBOL: PRICE` format for the last purchase rate and, optionally, the prior limit price. The comparison table reports dollar and percentage differences.
+The dashboard can compare the current suggested limit with past values for each ticker. Enter comma-separated values in `SYMBOL: PRICE` format for the last purchase rate. The comparison table reports dollar and percentage differences.
 
 ## Calculation Method
 
 1. Apply the custom allocation or divide cash equally among tickers with usable data.
 2. Set a candidate price for each of the 5-day, 2-week, 1-month, and 3-month windows at its low plus 25% of that window's high/low range.
 3. Average those four candidates and cap the result at the current price.
-4. Round the purchase quantity down to whole shares.
-5. Report unallocated cash after planned purchases.
+4. Compare the latest Friday close with the available prior Friday history. A rising trend makes the default limit 1% more patient; a falling trend makes it 1% more fill-oriented.
+5. Round the purchase quantity down to whole shares.
+6. Report unallocated cash after planned purchases.
 
 This is a planning proxy modeled on reference-price and offset patterns used by broker order tools; it is not a live bid/ask or broker execution price. The 25% position within each short-term range is this planner's heuristic, not a universal industry formula. It is not a price target, forecast, recommendation, or guarantee. Review liquidity, spreads, fees, taxes, market conditions, and your own objectives before placing an order.
 

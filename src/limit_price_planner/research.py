@@ -28,6 +28,9 @@ class TickerPlan:
     allocation: Decimal
     shares: int
     planned: Decimal
+    friday_prices: dict[str, Decimal | None]
+    trend: str
+    trend_pct: Decimal | None
 
 
 @dataclass(frozen=True)
@@ -128,12 +131,20 @@ def build_plan(
     rows: list[TickerPlan] = []
     for symbol, current, bars in successes:
         ranges = calculate_ranges(bars)
-        limit = limit_overrides.get(symbol, calculate_suggested_limit(current, ranges)).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        friday_prices = friday_reference_prices(bars)
+        trend, trend_pct = friday_trend(friday_prices)
+        base_limit = limit_overrides.get(symbol, calculate_suggested_limit(current, ranges))
+        if symbol not in limit_overrides:
+            if trend == "rising":
+                base_limit *= Decimal("0.99")
+            elif trend == "falling":
+                base_limit *= Decimal("1.01")
+        limit = min(current, base_limit).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         allocation_pct = weights[symbol] if weights else equal_weight
         allocation = (cash * allocation_pct / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         shares = int(allocation // limit)
         planned = (limit * shares).quantize(Decimal("0.01"))
-        rows.append(TickerPlan(symbol, current, ranges, limit, allocation_pct, allocation, shares, planned))
+        rows.append(TickerPlan(symbol, current, ranges, limit, allocation_pct, allocation, shares, planned, friday_prices, trend, trend_pct))
     return Plan(cash, currency.upper(), rows, cash - sum((row.planned for row in rows), Decimal("0")), errors)
 
 
@@ -144,6 +155,29 @@ def calculate_suggested_limit(current: Decimal, ranges: dict[str, tuple[Decimal,
         high, low = ranges[window]
         candidates.append(low + (high - low) * Decimal("0.25"))
     return min(current, sum(candidates, Decimal("0")) / Decimal(len(candidates)))
+
+
+def friday_reference_prices(bars: list[PriceBar]) -> dict[str, Decimal | None]:
+    """Return closes for the latest Friday and approximate 1w/2w/1m/3m points."""
+    ordered = sorted((bar for bar in bars if bar.close is not None and bar.trading_date.weekday() == 4), key=lambda item: item.trading_date)
+    if not ordered:
+        return {"latest": None, "1w": None, "2w": None, "1mo": None, "3mo": None}
+    as_of = ordered[-1].trading_date
+    targets = {"latest": as_of, "1w": as_of - timedelta(days=7), "2w": as_of - timedelta(days=14), "1mo": _months_before(as_of, 1), "3mo": _months_before(as_of, 3)}
+    return {name: next((bar.close for bar in reversed(ordered) if bar.trading_date <= target), None) for name, target in targets.items()}
+
+
+def friday_trend(friday_prices: dict[str, Decimal | None]) -> tuple[str, Decimal | None]:
+    latest = friday_prices.get("latest")
+    oldest = friday_prices.get("3mo") or friday_prices.get("1mo") or friday_prices.get("2w")
+    if latest is None or oldest is None or oldest <= 0:
+        return "insufficient history", None
+    change = ((latest - oldest) / oldest * Decimal("100")).quantize(Decimal("0.01"))
+    if change >= Decimal("2"):
+        return "rising", change
+    if change <= Decimal("-2"):
+        return "falling", change
+    return "flat", change
 
 
 def fetch_history(symbol: str) -> tuple[Decimal, list[PriceBar]]:
