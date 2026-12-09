@@ -21,6 +21,8 @@ def test_dashboard_has_editable_watchlist_inputs() -> None:
     page = _render(None, "", "", "USD", None)
     assert 'name="symbols"' in page
     assert 'name="cash"' in page
+    assert 'name="limit_overrides"' in page
+    assert page.index("Price research and draft limit orders") < page.index('name="limit_overrides"')
     assert "VTI - 50%" in page
     assert "5-day high/low" in page
     assert "2-week high/low" in page
