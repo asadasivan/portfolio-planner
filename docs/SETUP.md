@@ -64,7 +64,7 @@ Optional per-ticker suggested-limit overrides:
 VTI: 250, QQQM: 180
 ```
 
-Leave this input blank to use the default reference-price offset heuristic: current price minus 25% of the 3-month high/low range, floored at the 3-month low. An override replaces the heuristic for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
+Leave this input blank to use the default multi-window heuristic: average the lower-quarter prices from the 5-day, 2-week, and 1-month windows, capped at the current price. The 3-month window is shown as historical context but does not drive the default limit. An override replaces the heuristic for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
 
 ## Test and validate
 

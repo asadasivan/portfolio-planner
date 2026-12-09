@@ -123,7 +123,7 @@ def build_plan(
     rows: list[TickerPlan] = []
     for symbol, current, bars in successes:
         ranges = calculate_ranges(bars)
-        limit = limit_overrides.get(symbol, calculate_suggested_limit(current, ranges["3mo"])).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        limit = limit_overrides.get(symbol, calculate_suggested_limit(current, ranges)).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         allocation_pct = weights[symbol] if weights else equal_weight
         allocation = (cash * allocation_pct / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         shares = int(allocation // limit)
@@ -132,11 +132,13 @@ def build_plan(
     return Plan(cash, currency.upper(), rows, cash - sum((row.planned for row in rows), Decimal("0")), errors)
 
 
-def calculate_suggested_limit(current: Decimal, three_month_range: tuple[Decimal, Decimal]) -> Decimal:
-    """Calculate a patient buy-limit proxy from a current-price reference and range offset."""
-    high, low = three_month_range
-    offset = (high - low) * Decimal("0.25")
-    return max(low, current - offset)
+def calculate_suggested_limit(current: Decimal, ranges: dict[str, tuple[Decimal, Decimal]]) -> Decimal:
+    """Average lower-quarter prices from the 5-day, 2-week, and 1-month windows."""
+    candidates = []
+    for window in ("5d", "2w", "1mo"):
+        high, low = ranges[window]
+        candidates.append(low + (high - low) * Decimal("0.25"))
+    return min(current, sum(candidates, Decimal("0")) / Decimal(len(candidates)))
 
 
 def fetch_history(symbol: str) -> tuple[Decimal, list[PriceBar]]:

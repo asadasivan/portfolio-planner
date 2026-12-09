@@ -61,8 +61,14 @@ def test_limit_override_recalculates_draft_order(monkeypatch) -> None:
 
 
 def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
-    assert calculate_suggested_limit(Decimal("130"), (Decimal("140"), Decimal("80"))) == Decimal("115")
-    assert calculate_suggested_limit(Decimal("85"), (Decimal("140"), Decimal("80"))) == Decimal("80")
+    ranges = {
+        "5d": (Decimal("110"), Decimal("90")),
+        "2w": (Decimal("120"), Decimal("100")),
+        "1mo": (Decimal("130"), Decimal("100")),
+        "3mo": (Decimal("180"), Decimal("70")),
+    }
+    assert calculate_suggested_limit(Decimal("130"), ranges) == Decimal("102.5")
+    assert calculate_suggested_limit(Decimal("85"), ranges) == Decimal("85")
 
 
 def test_dashboard_explains_vpn_limit_and_links_to_congressional_source() -> None:

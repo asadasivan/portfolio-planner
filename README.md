@@ -10,7 +10,7 @@ The primary workflow is: start the local dashboard, enter a watchlist and cash a
 - Retrieves daily price data from Yahoo Finance at run time.
 - Shows current price plus 5-trading-day, 2-week, 1-month, and 3-month `high/low` ranges.
 - Supports equal allocation for unweighted tickers or custom percentage allocations.
-- Calculates cash allocation, a reference-price offset suggested limit, whole shares, planned investment, and remaining cash.
+- Calculates cash allocation, a multi-window suggested limit, whole shares, planned investment, and remaining cash.
 - Accepts optional per-ticker suggested-limit overrides and recalculates the draft order quantities.
 - Reports ticker-specific errors when market data cannot be retrieved.
 - Shows a dated Congressional trading activity notice with a Capitol Trades source link.
@@ -80,11 +80,12 @@ Leave the override input blank to use the reference-price offset heuristic. Over
 ## Calculation Method
 
 1. Apply the custom allocation or divide cash equally among tickers with usable data.
-2. Set the default suggested limit to the current price minus 25% of the 3-month high/low range, floored at the 3-month low.
-3. Round the purchase quantity down to whole shares.
-4. Report unallocated cash after planned purchases.
+2. Set a candidate price for each of the 5-day, 2-week, and 1-month windows at its low plus 25% of that window's high/low range.
+3. Average those three candidates and cap the result at the current price. The 3-month window is retained as historical context and is not allowed to pull the default limit away from the shorter windows.
+4. Round the purchase quantity down to whole shares.
+5. Report unallocated cash after planned purchases.
 
-This is a planning proxy modeled on the reference-price-plus-offset patterns used by broker order tools; it is not a live bid/ask or broker execution price. The 25% offset is this planner's heuristic, not a universal industry formula. It is not a price target, forecast, recommendation, or guarantee. Review liquidity, spreads, fees, taxes, market conditions, and your own objectives before placing an order.
+This is a planning proxy modeled on reference-price and offset patterns used by broker order tools; it is not a live bid/ask or broker execution price. The 25% position within each short-term range is this planner's heuristic, not a universal industry formula. It is not a price target, forecast, recommendation, or guarantee. Review liquidity, spreads, fees, taxes, market conditions, and your own objectives before placing an order.
 
 The model is informed by broker documentation: [Fidelity describes buy limits as a maximum price](https://www.fidelity.com/trading/faqs-order-types), [IBKR documents bid/ask/midpoint references with offsets](https://www.ibkrguides.com/traderworkstation/define-order-preset-value.htm), and [Schwab's walk-limit tool uses bid and ask prices as the default start and end boundaries](https://www.schwab.com/content/how-to-place-walk-limit-order).
 
@@ -116,7 +117,7 @@ Review the [publishing checklist](docs/SETUP.md#before-publishing). Never publis
 - The tool assumes cash and tickers share a quote currency.
 - The Congressional activity section is a dated source snapshot, not a live feed.
 - Suggested limits are planning outputs, not forecasts or execution instructions.
-- Broker tools commonly use live bid, ask, last, or midpoint prices with user-selected offsets; this local planner uses daily data and cannot reproduce a live NBBO calculation.
+- Broker tools commonly use live bid, ask, last, or midpoint prices with user-selected offsets; this local planner uses daily data and cannot reproduce a live NBBO calculation. The 3-month window remains visible so you can judge whether recent ETF ranges are representative, but it does not drive the default limit.
 
 ## Disclaimer
 
