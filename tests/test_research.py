@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, calculate_suggested_limit, parse_limit_overrides, parse_watchlist
+from limit_price_planner.research import PriceBar, build_plan, calculate_ranges, calculate_suggested_limit, parse_limit_overrides, parse_price_map, parse_watchlist
 from limit_price_planner.server import _render
 
 
@@ -22,6 +22,8 @@ def test_dashboard_has_editable_watchlist_inputs() -> None:
     assert 'name="symbols"' in page
     assert 'name="cash"' in page
     assert 'name="limit_overrides"' in page
+    assert 'name="last_purchase_rates"' in page
+    assert 'name="last_limit_rates"' in page
     assert page.index("Price research and draft limit orders") < page.index('name="limit_overrides"')
     assert "VTI - 50%" in page
     assert "5-day high/low" in page
@@ -67,8 +69,12 @@ def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
         "1mo": (Decimal("130"), Decimal("100")),
         "3mo": (Decimal("180"), Decimal("70")),
     }
-    assert calculate_suggested_limit(Decimal("130"), ranges) == Decimal("102.5")
+    assert calculate_suggested_limit(Decimal("130"), ranges) == Decimal("101.25")
     assert calculate_suggested_limit(Decimal("85"), ranges) == Decimal("85")
+
+
+def test_past_price_map_supports_purchase_and_prior_limit_data() -> None:
+    assert parse_price_map("VTI: 240, QQQM = 175", "last purchase rate") == {"VTI": Decimal("240"), "QQQM": Decimal("175")}
 
 
 def test_dashboard_explains_vpn_limit_and_links_to_congressional_source() -> None:

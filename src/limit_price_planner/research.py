@@ -79,6 +79,11 @@ def parse_watchlist(value: str) -> tuple[list[str], dict[str, Decimal] | None]:
 
 def parse_limit_overrides(value: str) -> dict[str, Decimal]:
     """Parse optional per-ticker limits such as `VTI: 250, QQQM: 180`."""
+    return parse_price_map(value, "suggested limit")
+
+
+def parse_price_map(value: str, label: str) -> dict[str, Decimal]:
+    """Parse a comma-separated `SYMBOL: PRICE` map for a named price field."""
     if not value.strip():
         return {}
     overrides: dict[str, Decimal] = {}
@@ -86,14 +91,14 @@ def parse_limit_overrides(value: str) -> dict[str, Decimal]:
         item = entry.strip()
         match = re.fullmatch(r"([A-Za-z0-9.]+(?:-[A-Za-z0-9.]+)*)\s*(?::\s*|=\s*|-\s+)(\d+(?:\.\d+)?)", item)
         if not match:
-            raise ValueError(f"Invalid suggested limit: {item}. Use SYMBOL: PRICE.")
+            raise ValueError(f"Invalid {label}: {item}. Use SYMBOL: PRICE.")
         symbol, raw_limit = match.groups()
         normalized = symbol.upper()
         if normalized in overrides:
-            raise ValueError(f"Duplicate suggested limit: {normalized}.")
+            raise ValueError(f"Duplicate {label}: {normalized}.")
         limit = Decimal(raw_limit)
         if limit <= 0:
-            raise ValueError(f"Suggested limit for {normalized} must be greater than zero.")
+            raise ValueError(f"{label.title()} for {normalized} must be greater than zero.")
         overrides[normalized] = limit
     return overrides
 
@@ -133,9 +138,9 @@ def build_plan(
 
 
 def calculate_suggested_limit(current: Decimal, ranges: dict[str, tuple[Decimal, Decimal]]) -> Decimal:
-    """Average lower-quarter prices from the 5-day, 2-week, and 1-month windows."""
+    """Average lower-quarter prices from all four displayed history windows."""
     candidates = []
-    for window in ("5d", "2w", "1mo"):
+    for window in ("5d", "2w", "1mo", "3mo"):
         high, low = ranges[window]
         candidates.append(low + (high - low) * Decimal("0.25"))
     return min(current, sum(candidates, Decimal("0")) / Decimal(len(candidates)))

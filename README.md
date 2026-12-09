@@ -77,11 +77,15 @@ VTI: 250, QQQM: 180
 
 Leave the override input blank to use the reference-price offset heuristic. Overrides replace the heuristic for the specified tickers and recalculate shares, planned investment, and remaining cash while preserving the current-price and high/low research columns.
 
+## Past Purchase Comparison
+
+The dashboard can compare the current suggested limit with past values for each ticker. Enter comma-separated values in `SYMBOL: PRICE` format for the last purchase rate and, optionally, the prior limit price. The comparison table reports dollar and percentage differences.
+
 ## Calculation Method
 
 1. Apply the custom allocation or divide cash equally among tickers with usable data.
-2. Set a candidate price for each of the 5-day, 2-week, and 1-month windows at its low plus 25% of that window's high/low range.
-3. Average those three candidates and cap the result at the current price. The 3-month window is retained as historical context and is not allowed to pull the default limit away from the shorter windows.
+2. Set a candidate price for each of the 5-day, 2-week, 1-month, and 3-month windows at its low plus 25% of that window's high/low range.
+3. Average those four candidates and cap the result at the current price.
 4. Round the purchase quantity down to whole shares.
 5. Report unallocated cash after planned purchases.
 
@@ -117,7 +121,7 @@ Review the [publishing checklist](docs/SETUP.md#before-publishing). Never publis
 - The tool assumes cash and tickers share a quote currency.
 - The Congressional activity section is a dated source snapshot, not a live feed.
 - Suggested limits are planning outputs, not forecasts or execution instructions.
-- Broker tools commonly use live bid, ask, last, or midpoint prices with user-selected offsets; this local planner uses daily data and cannot reproduce a live NBBO calculation. The 3-month window remains visible so you can judge whether recent ETF ranges are representative, but it does not drive the default limit.
+- Broker tools commonly use live bid, ask, last, or midpoint prices with user-selected offsets; this local planner uses daily data and cannot reproduce a live NBBO calculation. The 3-month window is included in the averaged history model so longer-term ETF context is represented without dominating the shorter windows.
 
 ## Disclaimer
 
