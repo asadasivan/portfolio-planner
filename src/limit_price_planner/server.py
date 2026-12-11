@@ -41,9 +41,10 @@ def _serve_request(request: BaseHTTPRequestHandler) -> None:
     if symbols or cash:
         try:
             tickers, weights = parse_watchlist(symbols)
-            parsed_limits = parse_limit_overrides(limit_overrides)
-            if not parsed_limits and len(tickers) == 1 and re.fullmatch(r"\d+(?:\.\d+)?", limit_overrides.strip()):
+            if len(tickers) == 1 and re.fullmatch(r"\d+(?:\.\d+)?", limit_overrides.strip()):
                 parsed_limits = {tickers[0]: Decimal(limit_overrides.strip())}
+            else:
+                parsed_limits = parse_limit_overrides(limit_overrides)
             plan = build_plan(tickers, Decimal(cash.replace(",", "")), currency, weights, parsed_limits)
             purchase_rates = parse_price_map(last_purchase_rates, "last purchase rate")
             unknown_history = sorted(set(purchase_rates) - set(tickers))
