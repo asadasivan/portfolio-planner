@@ -85,11 +85,11 @@ The dashboard can compare the current suggested limit with past values for each 
 
 1. Apply the custom allocation or divide cash equally among tickers with usable data.
 2. Set a candidate price for each of the 5-day, 2-week, 1-month, and 3-month windows at its low plus 25% of that window's high/low range.
-3. Average those four candidates and cap the result at the current price.
+3. Average those four candidates without capping it at the current price; the current price remains a separate reference in the table.
 4. Round the purchase quantity down to whole shares.
 5. Report unallocated cash after planned purchases.
 
-This is a planning proxy modeled on reference-price and offset patterns used by broker order tools; it is not a live bid/ask or broker execution price. The 25% position within each short-term range is this planner's heuristic, not a universal industry formula. It is not a price target, forecast, recommendation, or guarantee. Review liquidity, spreads, fees, taxes, market conditions, and your own objectives before placing an order.
+This is a planning proxy modeled on reference-price and offset patterns used by broker order tools; it is not a live bid/ask or broker execution price. The 25% position within each range is this planner's heuristic, not a universal industry formula. A suggested limit above the current price is a marketable buy-limit ceiling, not a prediction that the order will fill at that price. It is not a price target, forecast, recommendation, or guarantee. Review liquidity, spreads, fees, taxes, market conditions, and your own objectives before placing an order.
 
 The model is informed by broker documentation: [Fidelity describes buy limits as a maximum price](https://www.fidelity.com/trading/faqs-order-types), [IBKR documents bid/ask/midpoint references with offsets](https://www.ibkrguides.com/traderworkstation/define-order-preset-value.htm), and [Schwab's walk-limit tool uses bid and ask prices as the default start and end boundaries](https://www.schwab.com/content/how-to-place-walk-limit-order).
 

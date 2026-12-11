@@ -61,6 +61,18 @@ def test_limit_override_recalculates_draft_order(monkeypatch) -> None:
     assert plan.remaining == Decimal("10.00")
 
 
+def test_limit_override_above_current_price_is_preserved(monkeypatch) -> None:
+    bars = [
+        PriceBar(date(2026, 1, 2), Decimal("120"), Decimal("80"), Decimal("100")),
+        PriceBar(date(2026, 3, 31), Decimal("140"), Decimal("100"), Decimal("130")),
+    ]
+    monkeypatch.setattr("limit_price_planner.research.fetch_history", lambda symbol: (Decimal("100"), bars))
+    plan = build_plan(["VTI"], Decimal("1000"), limit_overrides={"VTI": Decimal("125")})
+    assert plan.rows[0].limit == Decimal("125.00")
+    assert plan.rows[0].shares == 8
+    assert plan.rows[0].planned == Decimal("1000.00")
+
+
 def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
     ranges = {
         "5d": (Decimal("110"), Decimal("90")),
@@ -69,7 +81,7 @@ def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
         "3mo": (Decimal("180"), Decimal("70")),
     }
     assert calculate_suggested_limit(Decimal("130"), ranges) == Decimal("101.25")
-    assert calculate_suggested_limit(Decimal("85"), ranges) == Decimal("85")
+    assert calculate_suggested_limit(Decimal("85"), ranges) == Decimal("101.25")
 
 
 def test_past_price_map_supports_purchase_data() -> None:

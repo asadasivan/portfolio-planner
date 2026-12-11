@@ -128,7 +128,7 @@ def build_plan(
     rows: list[TickerPlan] = []
     for symbol, current, bars in successes:
         ranges = calculate_ranges(bars)
-        limit = min(current, limit_overrides.get(symbol, calculate_suggested_limit(current, ranges))).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        limit = limit_overrides.get(symbol, calculate_suggested_limit(current, ranges)).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         allocation_pct = weights[symbol] if weights else equal_weight
         allocation = (cash * allocation_pct / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         shares = int(allocation // limit)
@@ -143,7 +143,7 @@ def calculate_suggested_limit(current: Decimal, ranges: dict[str, tuple[Decimal,
     for window in ("5d", "2w", "1mo", "3mo"):
         high, low = ranges[window]
         candidates.append(low + (high - low) * Decimal("0.25"))
-    return min(current, sum(candidates, Decimal("0")) / Decimal(len(candidates)))
+    return sum(candidates, Decimal("0")) / Decimal(len(candidates))
 
 
 def fetch_history(symbol: str) -> tuple[Decimal, list[PriceBar]]:
