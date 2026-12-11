@@ -1,6 +1,6 @@
-# Portfolio Entry Planner
+# Portfolio Planner
 
-Portfolio Entry Planner is a local-only stock-watchlist dashboard for planning potential entries. Provide ticker symbols, available cash, and optional target allocations; it retrieves daily market data and produces a transparent whole-share limit-order scenario.
+Portfolio Planner is a local-only stock-watchlist dashboard for planning potential entries. Provide ticker symbols, available cash, and optional target allocations; it retrieves daily market data and produces a transparent whole-share limit-order scenario.
 
 The primary workflow is: start the local dashboard, enter a watchlist and cash amount, then review current prices, historical high/low windows, allocation, suggested limits, planned shares, and remaining cash before making any independent investment decision.
 
@@ -125,7 +125,7 @@ Review the [publishing checklist](docs/SETUP.md#before-publishing). Never publis
 
 ## Disclaimer
 
-Portfolio Entry Planner is a local market-research and decision-support tool. It helps you explore watchlist prices and whole-share allocation scenarios using public market data. It does not provide investment, tax, legal, or trading advice. Validate data and calculations independently before making financial decisions.
+Portfolio Planner is a local market-research and decision-support tool. It helps you explore watchlist prices and whole-share allocation scenarios using public market data. It does not provide investment, tax, legal, or trading advice. Validate data and calculations independently before making financial decisions.
 
 ## Getting Help
 
