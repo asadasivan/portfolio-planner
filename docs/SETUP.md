@@ -64,7 +64,7 @@ Optional per-ticker suggested-limit overrides:
 VTI: 250, QQQM: 180
 ```
 
-Leave this input blank to use the default multi-window heuristic: average the lower-quarter prices from the 1-week, 2-week, 1-month, and 3-month windows. The result is not capped at the current price. An override replaces the heuristic exactly for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
+Leave this input blank to use the default short-term support heuristic: average the 1-week, 2-week, and 1-month low prices plus 10% of each window's high/low range, capped at 0.5% below the current price. An override replaces the heuristic exactly for that ticker and recalculates whole shares, planned investment, and remaining cash. The price-research columns remain based on retrieved market data.
 
 To compare against past data, enter optional last purchase rates in the same `SYMBOL: PRICE` format. The dashboard reports dollar and percentage differences against the current suggested limit. This is a price comparison, not a realized gain/loss calculation.
 

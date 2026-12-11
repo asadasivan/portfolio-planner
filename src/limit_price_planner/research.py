@@ -138,12 +138,14 @@ def build_plan(
 
 
 def calculate_suggested_limit(current: Decimal, ranges: dict[str, tuple[Decimal, Decimal]]) -> Decimal:
-    """Average lower-quarter prices from all four displayed history windows."""
+    """Estimate a patient limit from short-term support and keep it below current price."""
     candidates = []
-    for window in ("5d", "2w", "1mo", "3mo"):
+    for window in ("5d", "2w", "1mo"):
         high, low = ranges[window]
-        candidates.append(low + (high - low) * Decimal("0.25"))
-    return sum(candidates, Decimal("0")) / Decimal(len(candidates))
+        candidates.append(low + (high - low) * Decimal("0.10"))
+    historical_candidate = sum(candidates, Decimal("0")) / Decimal(len(candidates))
+    below_current_ceiling = current * Decimal("0.995")
+    return min(historical_candidate, below_current_ceiling)
 
 
 def fetch_history(symbol: str) -> tuple[Decimal, list[PriceBar]]:

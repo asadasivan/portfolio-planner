@@ -80,8 +80,8 @@ def test_default_limit_uses_current_price_offset_floored_at_range_low() -> None:
         "1mo": (Decimal("130"), Decimal("100")),
         "3mo": (Decimal("180"), Decimal("70")),
     }
-    assert calculate_suggested_limit(Decimal("130"), ranges) == Decimal("101.25")
-    assert calculate_suggested_limit(Decimal("85"), ranges) == Decimal("101.25")
+    assert calculate_suggested_limit(Decimal("130"), ranges) == Decimal("99")
+    assert calculate_suggested_limit(Decimal("85"), ranges) == Decimal("84.575")
 
 
 def test_past_price_map_supports_purchase_data() -> None:
